@@ -12,5 +12,7 @@
     <string name="batal">Batal</string>
     <string name="simpan">Simpan</string>
     <string name="edit">Edit</string>
-    <string name="delete">Delete</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_this">Hapus foto ini?</string>
+    <string name="pemberitahuan">Data yang sudah dihapus tidak bisa dikembalikan.</string>
 </resources>

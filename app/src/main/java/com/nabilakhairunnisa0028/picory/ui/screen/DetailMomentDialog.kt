@@ -32,6 +32,7 @@ fun DetailMomentDialog(
     onUpdateClick: (String, String) -> Unit
 ) {
     var isEditing by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf(moment.title.orEmpty()) }
     var caption by remember { mutableStateOf(moment.caption.orEmpty()) }
 
@@ -103,10 +104,21 @@ fun DetailMomentDialog(
                         )
                     }
 
-                    IconButton(onClick = onDeleteClick) {
+                    IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(
                             painter = painterResource(R.drawable.delete),
                             contentDescription = stringResource(R.string.delete)
+                        )
+                    }
+                    if (showDeleteDialog) {
+                        DeleteDialog(
+                            onDismissRequest = {
+                                showDeleteDialog = false
+                            },
+                            onConfirmation = {
+                                showDeleteDialog = false
+                                onDeleteClick()
+                            }
                         )
                     }
                 }

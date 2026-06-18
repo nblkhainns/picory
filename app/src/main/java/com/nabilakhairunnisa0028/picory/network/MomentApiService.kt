@@ -34,3 +34,5 @@ object MomentApi {
         return moment.image_url ?: ""
     }
 }
+
+enum class ApiStatus { LOADING, SUCCESS, FAILED }

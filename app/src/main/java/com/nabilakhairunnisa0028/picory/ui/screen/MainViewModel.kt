@@ -1,18 +1,18 @@
 package com.nabilakhairunnisa0028.picory.ui.screen
 
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nabilakhairunnisa0028.picory.model.Moment
+import com.nabilakhairunnisa0028.picory.model.MomentRequest
 import com.nabilakhairunnisa0028.picory.network.ApiStatus
 import com.nabilakhairunnisa0028.picory.network.MomentApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayOutputStream
 
@@ -27,54 +27,94 @@ class MainViewModel : ViewModel() {
     var errorMessage = mutableStateOf<String?>(null)
         private set
 
-
     fun retrieveData(userEmail: String) {
+        if (userEmail.isEmpty()) {
+            status.value = ApiStatus.FAILED
+            errorMessage.value = "User belum login"
+            return
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             status.value = ApiStatus.LOADING
+            errorMessage.value = null
+
             try {
                 val result = MomentApi.service.getMoments(
-                    userEmail = userEmail
+                    userEmail = "eq.$userEmail"
                 )
-                data.value = result.data
+
+                data.value = result
                 status.value = ApiStatus.SUCCESS
             } catch (e: Exception) {
-                Log.d("MainViewModel", "Failure: ${e.message}")
                 status.value = ApiStatus.FAILED
+                errorMessage.value = e.message
             }
         }
     }
 
-    fun saveData(userEmail: String, title: String, caption: String, bitmap: Bitmap) {
+    fun saveData(
+        userEmail: String,
+        title: String,
+        caption: String,
+        bitmap: Bitmap
+    ) {
+        if (userEmail.isEmpty()) {
+            errorMessage.value = "User belum login"
+            return
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
+            status.value = ApiStatus.LOADING
+            errorMessage.value = null
+
             try {
-                val result = MomentApi.service.addMoment(
-                    userEmail = userEmail.toRequestBody("text/plain".toMediaTypeOrNull()),
-                    title = title.toRequestBody("text/plain".toMediaTypeOrNull()),
-                    caption = caption.toRequestBody("text/plain".toMediaTypeOrNull()),
-                    image = bitmap.toMultipartBody()
+                val fileName = createFileName(userEmail)
+                val imageBody = bitmap.toImageRequestBody()
+
+                val uploadResponse = MomentApi.service.uploadImage(
+                    url = MomentApi.getUploadUrl(fileName),
+                    image = imageBody
                 )
 
-                if (result.status == "success") {
-                    retrieveData(userEmail)
-                } else {
-                    throw Exception(result.message)
+                if (!uploadResponse.isSuccessful) {
+                    throw Exception("Gagal upload gambar: ${uploadResponse.code()}")
                 }
+
+                val imageUrl = MomentApi.getImageUrl(fileName)
+
+                val momentRequest = MomentRequest(
+                    user_email = userEmail,
+                    title = title,
+                    caption = caption,
+                    image_url = imageUrl,
+                    is_favorite = false
+                )
+
+                MomentApi.service.addMoment(moment = momentRequest)
+
+                retrieveData(userEmail)
             } catch (e: Exception) {
-                Log.d("MainViewModel", "Failure: ${e.message}")
-                errorMessage.value = "Error: ${e.message}"
+                status.value = ApiStatus.FAILED
+                errorMessage.value = e.message
             }
         }
     }
 
-    private fun Bitmap.toMultipartBody(): MultipartBody.Part {
-        val stream = ByteArrayOutputStream()
-        compress(Bitmap.CompressFormat.JPEG, 80, stream)
-        val byteArray = stream.toByteArray()
-        val requestBody = byteArray.toRequestBody(
-            "image/jpeg".toMediaTypeOrNull(), 0, byteArray.size)
-        return MultipartBody.Part.createFormData(
-            "image", "image.jpeg", requestBody)
+    private fun createFileName(userEmail: String): String {
+        val safeEmail = userEmail.replace("@", "_").replace(".", "_")
+        val time = System.currentTimeMillis()
+        return "$safeEmail/moment_$time.jpg"
     }
 
+    private fun Bitmap.toImageRequestBody(): RequestBody {
+        val outputStream = ByteArrayOutputStream()
+        compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
+
+        val byteArray = outputStream.toByteArray()
+
+        return byteArray.toRequestBody(
+            "image/jpeg".toMediaTypeOrNull()
+        )
+    }
     fun clearMessage() { errorMessage.value = null }
 }

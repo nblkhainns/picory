@@ -152,7 +152,7 @@ fun MainScreen() {
             }
         }
     ) { innerPadding ->
-        ScreenContent(viewModel,user.email, Modifier.padding(innerPadding))
+        ScreenContent(viewModel, user.email, Modifier.padding(innerPadding))
 
         if (showDialog) {
             ProfilDialog(
@@ -194,10 +194,20 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
     val data by viewModel.data
     val status by viewModel.status.collectAsState()
 
+    if (userEmail.isEmpty()) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = "Login dulu untuk melihat moment")
+        }
+        return
+    }
+
     when (status) {
         ApiStatus.LOADING -> {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -210,13 +220,13 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
                 columns = StaggeredGridCells.Fixed(2),
                 contentPadding = PaddingValues(bottom = 80.dp)
             ) {
-                items(data) { ListItem(moment = it)}
+                items(data) { ListItem(moment = it) }
             }
         }
 
         ApiStatus.FAILED -> {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -244,7 +254,7 @@ fun ListItem(moment: Moment) {
                 .data(moment.image_url)
                 .crossfade(true)
                 .build(),
-            contentDescription = stringResource(R.string.gambar, moment.title),
+            contentDescription = stringResource(R.string.gambar),
             contentScale = ContentScale.Crop,
             placeholder = painterResource(R.drawable.loading_img),
             error = painterResource(R.drawable.broken_img),
@@ -255,16 +265,20 @@ fun ListItem(moment: Moment) {
                 .background(Color(red = 0f, green = 0f, blue = 0f, alpha = 0.5f))
                 .padding(4.dp)
         ) {
-            Text(
-                text = moment.title,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            Text(
-                text = moment.caption,
-                fontWeight = FontWeight.Normal,
-                color = Color.White
-            )
+            if (!moment.title.isNullOrBlank()) {
+                Text(
+                    text = moment.title,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+            if (!moment.caption.isNullOrBlank()) {
+                Text(
+                    text = moment.caption,
+                    fontWeight = FontWeight.Normal,
+                    color = Color.White
+                )
+            }
         }
     }
 }

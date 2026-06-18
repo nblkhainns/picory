@@ -8,6 +8,7 @@ import android.graphics.ImageDecoder
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +38,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -84,6 +86,16 @@ fun MainScreen() {
     val context = LocalContext.current
     val dataStore = UserDataStore(context)
     val user by dataStore.userFlow.collectAsState(User())
+
+    val viewModel: MainViewModel = viewModel()
+
+    LaunchedEffect(user.email) {
+        if (user.email.isNotEmpty()) {
+            viewModel.retrieveData(user.email)
+        }
+    }
+
+    val errorMessage by viewModel.errorMessage
 
     var showDialog by remember { mutableStateOf(false) }
     var showMomentDialog by remember { mutableStateOf(false) }
@@ -140,7 +152,7 @@ fun MainScreen() {
             }
         }
     ) { innerPadding ->
-        ScreenContent(Modifier.padding(innerPadding))
+        ScreenContent(viewModel,user.email, Modifier.padding(innerPadding))
 
         if (showDialog) {
             ProfilDialog(
@@ -155,16 +167,30 @@ fun MainScreen() {
             MomentDialog(
                 bitmap = bitmap,
                 onDismissRequest = { showMomentDialog = false}) { title, caption ->
-                Log.d("TAMBAH", "$title $caption")
-                showDialog = false
+
+                if (user.email.isEmpty()) {
+                    Toast.makeText(
+                        context,
+                        "Login dulu sebelum tambah moment",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@MomentDialog
+                }
+
+                viewModel.saveData(user.email, title, caption, bitmap!!)
+                showMomentDialog = false
             }
+        }
+
+        if (errorMessage != null) {
+            Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+            viewModel.clearMessage()
         }
     }
 }
 
 @Composable
-fun ScreenContent(modifier: Modifier = Modifier) {
-    val viewModel: MainViewModel = viewModel()
+fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifier = Modifier) {
     val data by viewModel.data
     val status by viewModel.status.collectAsState()
 
@@ -196,7 +222,7 @@ fun ScreenContent(modifier: Modifier = Modifier) {
             ) {
                 Text(text = stringResource(R.string.error))
                 Button(
-                    onClick = { viewModel.retrieveData() },
+                    onClick = { viewModel.retrieveData(userEmail) },
                     modifier = Modifier.padding(top = 16.dp),
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 16.dp)
                 ) {

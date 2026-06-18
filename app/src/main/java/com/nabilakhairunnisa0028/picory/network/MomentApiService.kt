@@ -29,4 +29,8 @@ object MomentApi {
     val service: MomentApiService by lazy {
         retrofit.create(MomentApiService::class.java)
     }
+
+    fun getMomentUrl(moment: Moment): String {
+        return moment.image_url ?: ""
+    }
 }

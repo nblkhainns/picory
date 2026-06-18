@@ -4,7 +4,7 @@ data class Moment(
     val id: String,
     val user_email: String,
     val title: String,
-    val caption: String?,
+    val caption: String,
     val image_url: String?,
     val created_at: String?,
     val is_favorite: String?

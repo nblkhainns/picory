@@ -52,11 +52,7 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    fun saveData(
-        userEmail: String,
-        title: String,
-        caption: String,
-        bitmap: Bitmap
+    fun saveData(userEmail: String, title: String, caption: String, bitmap: Bitmap
     ) {
         if (userEmail.isEmpty()) {
             errorMessage.value = "User belum login"
@@ -91,6 +87,29 @@ class MainViewModel : ViewModel() {
                 )
 
                 MomentApi.service.addMoment(moment = momentRequest)
+
+                retrieveData(userEmail)
+            } catch (e: Exception) {
+                status.value = ApiStatus.FAILED
+                errorMessage.value = e.message
+            }
+        }
+    }
+
+    fun deleteData(userEmail: String, momentId: Long
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            status.value = ApiStatus.LOADING
+            errorMessage.value = null
+
+            try {
+                val response = MomentApi.service.deleteMoment(
+                    id = "eq.$momentId"
+                )
+
+                if (!response.isSuccessful) {
+                    throw Exception("Gagal hapus data: ${response.code()}")
+                }
 
                 retrieveData(userEmail)
             } catch (e: Exception) {

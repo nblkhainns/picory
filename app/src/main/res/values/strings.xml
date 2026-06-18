@@ -11,4 +11,6 @@
     <string name="caption">Deskripsi</string>
     <string name="batal">Batal</string>
     <string name="simpan">Simpan</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
 </resources>

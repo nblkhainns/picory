@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,6 +100,7 @@ fun MainScreen() {
 
     var showDialog by remember { mutableStateOf(false) }
     var showMomentDialog by remember { mutableStateOf(false) }
+    var selectedMoment by remember { mutableStateOf<Moment?>(null) }
 
     var bitmap: Bitmap? by remember { mutableStateOf(null) }
     val launcher = rememberLauncherForActivityResult(CropImageContract()) {
@@ -152,7 +154,24 @@ fun MainScreen() {
             }
         }
     ) { innerPadding ->
-        ScreenContent(viewModel, user.email, Modifier.padding(innerPadding))
+        ScreenContent(viewModel, user.email, Modifier.padding(innerPadding), onMomentClick = { selectedMoment = it })
+
+        selectedMoment?.let { moment ->
+            DetailMomentDialog(
+                moment = moment,
+                onDismissRequest = { selectedMoment = null },
+                onEditClick = {
+                    // nanti kita isi edit
+                },
+                onDeleteClick = {
+                    viewModel.deleteData(
+                        userEmail = user.email,
+                        momentId = moment.id
+                    )
+                    selectedMoment = null
+                }
+            )
+        }
 
         if (showDialog) {
             ProfilDialog(
@@ -190,7 +209,7 @@ fun MainScreen() {
 }
 
 @Composable
-fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifier = Modifier) {
+fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifier = Modifier, onMomentClick: (Moment) -> Unit) {
     val data by viewModel.data
     val status by viewModel.status.collectAsState()
 
@@ -220,7 +239,7 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
                 columns = StaggeredGridCells.Fixed(2),
                 contentPadding = PaddingValues(bottom = 80.dp)
             ) {
-                items(data) { ListItem(moment = it) }
+                items(data) { ListItem(moment = it,  onClick = { onMomentClick(it) }) }
             }
         }
 
@@ -244,9 +263,12 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
 }
 
 @Composable
-fun ListItem(moment: Moment) {
+fun ListItem(moment: Moment, onClick: () -> Unit) {
     Box(
-        modifier = Modifier.padding(4.dp).border(1.dp, Color.Gray),
+        modifier = Modifier
+            .padding(4.dp)
+            .border(1.dp, Color.Gray)
+            .clickable { onClick() },
         contentAlignment = Alignment.BottomCenter
     ) {
         AsyncImage(

@@ -119,6 +119,38 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    fun updateData(
+        userEmail: String,
+        moment: Moment,
+        title: String,
+        caption: String
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            status.value = ApiStatus.LOADING
+            errorMessage.value = null
+
+            try {
+                val request = MomentRequest(
+                    user_email = userEmail,
+                    title = title,
+                    caption = caption,
+                    image_url = moment.image_url,
+                    is_favorite = moment.is_favorite ?: false
+                )
+
+                MomentApi.service.updateMoment(
+                    id = "eq.${moment.id}",
+                    moment = request
+                )
+
+                retrieveData(userEmail)
+            } catch (e: Exception) {
+                status.value = ApiStatus.FAILED
+                errorMessage.value = e.message
+            }
+        }
+    }
+
     private fun createFileName(userEmail: String): String {
         val safeEmail = userEmail.replace("@", "_").replace(".", "_")
         val time = System.currentTimeMillis()

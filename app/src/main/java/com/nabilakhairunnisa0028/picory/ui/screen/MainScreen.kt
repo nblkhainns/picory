@@ -10,9 +10,9 @@ import android.provider.MediaStore
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,9 +20,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -37,9 +36,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,7 +49,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.credentials.ClearCredentialStateRequest
@@ -160,13 +158,19 @@ fun MainScreen() {
             DetailMomentDialog(
                 moment = moment,
                 onDismissRequest = { selectedMoment = null },
-                onEditClick = {
-                    // nanti kita isi edit
-                },
                 onDeleteClick = {
                     viewModel.deleteData(
                         userEmail = user.email,
                         momentId = moment.id
+                    )
+                    selectedMoment = null
+                },
+                onUpdateClick = { newTitle, newCaption ->
+                    viewModel.updateData(
+                        userEmail = user.email,
+                        moment = moment,
+                        title = newTitle,
+                        caption = newCaption
                     )
                     selectedMoment = null
                 }
@@ -234,9 +238,9 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
         }
 
         ApiStatus.SUCCESS -> {
-            LazyVerticalStaggeredGrid(
+            LazyVerticalGrid(
                 modifier = modifier.fillMaxSize().padding(4.dp),
-                columns = StaggeredGridCells.Fixed(2),
+                columns = GridCells.Fixed(2),
                 contentPadding = PaddingValues(bottom = 80.dp)
             ) {
                 items(data) { ListItem(moment = it,  onClick = { onMomentClick(it) }) }
@@ -282,26 +286,7 @@ fun ListItem(moment: Moment, onClick: () -> Unit) {
             error = painterResource(R.drawable.broken_img),
             modifier = Modifier.fillMaxWidth().padding(4.dp)
         )
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(4.dp)
-                .background(Color(red = 0f, green = 0f, blue = 0f, alpha = 0.5f))
-                .padding(4.dp)
-        ) {
-            if (!moment.title.isNullOrBlank()) {
-                Text(
-                    text = moment.title,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-            if (!moment.caption.isNullOrBlank()) {
-                Text(
-                    text = moment.caption,
-                    fontWeight = FontWeight.Normal,
-                    color = Color.White
-                )
-            }
-        }
+
     }
 }
 

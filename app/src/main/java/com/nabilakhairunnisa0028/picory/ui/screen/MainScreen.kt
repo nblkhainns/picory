@@ -83,6 +83,7 @@ fun ListItem(moment: Moment) {
             contentDescription = stringResource(R.string.gambar, moment.title),
             contentScale = ContentScale.Crop,
             placeholder = painterResource(R.drawable.loading_img),
+            error = painterResource(R.drawable.broken_img),
             modifier = Modifier.fillMaxWidth().padding(4.dp)
         )
         Column(

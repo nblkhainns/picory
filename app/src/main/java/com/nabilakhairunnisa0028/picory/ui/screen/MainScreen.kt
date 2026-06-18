@@ -86,10 +86,12 @@ fun MainScreen() {
     val user by dataStore.userFlow.collectAsState(User())
 
     var showDialog by remember { mutableStateOf(false) }
+    var showMomentDialog by remember { mutableStateOf(false) }
 
     var bitmap: Bitmap? by remember { mutableStateOf(null) }
     val launcher = rememberLauncherForActivityResult(CropImageContract()) {
         bitmap = getCroppedImage(context.contentResolver, it)
+        if (bitmap != null) showMomentDialog = true
     }
 
     Scaffold(
@@ -145,6 +147,15 @@ fun MainScreen() {
                 user = user,
                 onDismissRequest = { showDialog = false}) {
                 CoroutineScope(Dispatchers.IO).launch { signOut(context, dataStore) }
+                showDialog = false
+            }
+        }
+
+        if (showMomentDialog) {
+            MomentDialog(
+                bitmap = bitmap,
+                onDismissRequest = { showMomentDialog = false}) { title, caption ->
+                Log.d("TAMBAH", "$title $caption")
                 showDialog = false
             }
         }

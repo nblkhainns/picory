@@ -7,4 +7,8 @@
     <string name="tutup">Tutup</string>
     <string name="logout">Logout</string>
     <string name="tambah">Tambah</string>
+    <string name="title">Judul</string>
+    <string name="caption">Deskripsi</string>
+    <string name="batal">Batal</string>
+    <string name="simpan">Simpan</string>
 </resources>

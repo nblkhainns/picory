@@ -41,6 +41,8 @@ fun MomentDialog(
 ) {
     var title by remember { mutableStateOf("") }
     var caption by remember { mutableStateOf("") }
+    val isImageSelected = bitmap != null
+
     Dialog(onDismissRequest = { onDismissRequest() }) {
         Card(
             modifier = Modifier.padding(16.dp),
@@ -89,7 +91,7 @@ fun MomentDialog(
                     }
                     OutlinedButton(
                         onClick = { onConfirmation(title, caption) },
-                        enabled = title.isNotEmpty() && caption.isNotEmpty(),
+                        enabled = isImageSelected,
                         modifier = Modifier.padding(8.dp)
                     ) {
                         Text(text = stringResource(R.string.simpan))

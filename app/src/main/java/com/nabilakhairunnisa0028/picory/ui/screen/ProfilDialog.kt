@@ -22,10 +22,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -63,13 +65,18 @@ fun ProfilDialog(
                     text = user.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
                     modifier = Modifier.padding(top = 16.dp)
                 )
                 Text(
                     text = user.email,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = FontFamily.Monospace
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -79,7 +86,12 @@ fun ProfilDialog(
                         onClick = { onDismissRequest() },
                         modifier = Modifier.padding(8.dp)
                     ) {
-                        Text(stringResource(R.string.tutup))
+                        Text(
+                            stringResource(R.string.tutup),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Normal,
+                            fontFamily = FontFamily.Monospace
+                        )
                     }
                     OutlinedButton(
                         onClick = { onConfirmation() },
@@ -88,7 +100,10 @@ fun ProfilDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.logout),
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Normal,
+                            fontFamily = FontFamily.Monospace
                         )
                     }
                 }

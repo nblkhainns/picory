@@ -131,43 +131,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun updateData(userEmail: String, moment: Moment, title: String, caption: String
+    fun updateData(
+        userEmail: String,
+        moment: Moment,
+        title: String,
+        caption: String
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             status.value = ApiStatus.LOADING
             errorMessage.value = null
 
-            val syncStatus = if (moment.id < 0) {
+            val oldMoment = database.momentDao().getMomentById(moment.id)
+
+            val syncStatus = if (moment.id < 0 || oldMoment?.sync_status == PENDING_ADD) {
                 PENDING_ADD
             } else {
                 PENDING_UPDATE
             }
 
-            val localImagePath = if (moment.image_url?.startsWith("/") == true) {
-                moment.image_url
-            } else {
-                null
-            }
-
-            val remoteImageUrl = if (moment.image_url?.startsWith("http") == true) {
-                moment.image_url
-            } else {
-                null
-            }
-
-            val localMoment = MomentEntity(
+            val updatedLocalMoment = MomentEntity(
                 id = moment.id,
                 user_email = userEmail,
                 title = title,
                 caption = caption,
-                image_url = remoteImageUrl,
-                created_at = moment.created_at,
-                is_favorite = moment.is_favorite ?: false,
-                local_image_path = localImagePath,
+                image_url = oldMoment?.image_url,
+                created_at = oldMoment?.created_at ?: moment.created_at,
+                is_favorite = oldMoment?.is_favorite ?: moment.is_favorite ?: false,
+                local_image_path = oldMoment?.local_image_path,
                 sync_status = syncStatus
             )
 
-            repository.addLocalMoment(localMoment)
+            repository.addLocalMoment(updatedLocalMoment)
             status.value = ApiStatus.SUCCESS
 
             try {

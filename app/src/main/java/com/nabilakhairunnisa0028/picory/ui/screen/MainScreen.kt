@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,9 +21,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -50,8 +55,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -85,6 +93,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun MainScreen() {
     val context = LocalContext.current
+
+    val backgroundColor = Color(0xFFF8F8F8)
+    val topBarColor = Color(0xFFE6E6E6)
+    val buttonColor = Color(0xFFBDBDBD)
+    val iconColor = Color(0xFF2F2F2F)
+    val loginMessage = stringResource(R.string.pemberitahuan_login)
+
     val dataStore = UserDataStore(context)
     val user by dataStore.userFlow.collectAsState(User())
 
@@ -109,14 +124,21 @@ fun MainScreen() {
     }
 
     Scaffold(
+        containerColor = backgroundColor,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text= stringResource(id = R.string.app_name))
+                    Text(
+                        text= stringResource(id = R.string.app_name),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontFamily.Monospace
+                        )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary,
+                    containerColor = topBarColor,
+                    titleContentColor = iconColor,
+                    actionIconContentColor = iconColor
                 ),
                 actions = {
                     IconButton(onClick = {
@@ -130,7 +152,8 @@ fun MainScreen() {
                         Icon(
                             painter = painterResource(R.drawable.account_circle),
                             contentDescription = stringResource(R.string.profil),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = iconColor,
+                            modifier = Modifier.size(30.dp)
                         )
                     }
                 }
@@ -146,7 +169,10 @@ fun MainScreen() {
                     )
                 )
                 launcher.launch(options)
-            }) {
+            },
+                containerColor = buttonColor,
+                contentColor = iconColor
+            ) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(R.string.tambah)
@@ -196,7 +222,7 @@ fun MainScreen() {
                 if (user.email.isEmpty()) {
                     Toast.makeText(
                         context,
-                        "Login dulu sebelum tambah moment",
+                        loginMessage,
                         Toast.LENGTH_LONG
                     ).show()
                     return@MomentDialog
@@ -224,7 +250,7 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "Login dulu untuk melihat moment")
+            Text(text = stringResource(R.string.pemberitahuan_login))
         }
         return
     }
@@ -279,25 +305,33 @@ fun ListItem(moment: Moment, onClick: () -> Unit) {
             image
         }
     }
-    Box(
+    Card(
         modifier = Modifier
-            .padding(4.dp)
-            .border(1.dp, Color.Gray)
+            .padding(6.dp)
+            .fillMaxWidth()
             .clickable { onClick() },
-        contentAlignment = Alignment.BottomCenter
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, Color.Black),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(imageData)
-                .crossfade(true)
-                .build(),
-            contentDescription = stringResource(R.string.gambar),
-            contentScale = ContentScale.Crop,
-            placeholder = painterResource(R.drawable.loading_img),
-            error = painterResource(R.drawable.broken_img),
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(4.dp)
-        )
-
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageData)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = stringResource(R.string.gambar),
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.loading_img),
+                error = painterResource(R.drawable.broken_img),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+            )
+        }
     }
 }
 

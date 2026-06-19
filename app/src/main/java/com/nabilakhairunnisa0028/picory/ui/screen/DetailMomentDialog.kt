@@ -17,12 +17,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.nabilakhairunnisa0028.picory.R
 import com.nabilakhairunnisa0028.picory.model.Moment
+import java.io.File
 
 @Composable
 fun DetailMomentDialog(
@@ -36,6 +39,15 @@ fun DetailMomentDialog(
     var title by remember { mutableStateOf(moment.title.orEmpty()) }
     var caption by remember { mutableStateOf(moment.caption.orEmpty()) }
 
+    val imageData = remember(moment.image_url) {
+        val image = moment.image_url.orEmpty()
+
+        if (image.startsWith("/")) {
+            File(image)
+        } else {
+            image
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {},
@@ -58,7 +70,10 @@ fun DetailMomentDialog(
         text = {
             Column {
                 AsyncImage(
-                    model = moment.image_url.orEmpty(),
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(imageData)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

@@ -15,4 +15,7 @@
     <string name="delete">Hapus</string>
     <string name="delete_this">Hapus foto ini?</string>
     <string name="pemberitahuan">Data yang sudah dihapus tidak bisa dikembalikan.</string>
+    <string name="pemberitahuan_koneksi">Gagal memuat data. Koneksi error.</string>
+    <string name="pemberitahuan_koneksi1">Mode offline. Menampilkan data terakhir.</string>
+    <string name="pemberitahuan_login">Anda belum login</string>
 </resources>

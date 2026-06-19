@@ -76,6 +76,7 @@ import com.nabilakhairunnisa0028.picory.model.User
 import com.nabilakhairunnisa0028.picory.network.ApiStatus
 import com.nabilakhairunnisa0028.picory.network.UserDataStore
 import com.nabilakhairunnisa0028.picory.ui.theme.PicoryTheme
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -269,6 +270,15 @@ fun ScreenContent(viewModel: MainViewModel, userEmail: String, modifier: Modifie
 
 @Composable
 fun ListItem(moment: Moment, onClick: () -> Unit) {
+    val imageData = remember(moment.image_url) {
+        val image = moment.image_url.orEmpty()
+
+        if (image.startsWith("/")) {
+            File(image)
+        } else {
+            image
+        }
+    }
     Box(
         modifier = Modifier
             .padding(4.dp)
@@ -278,7 +288,7 @@ fun ListItem(moment: Moment, onClick: () -> Unit) {
     ) {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(moment.image_url)
+                .data(imageData)
                 .crossfade(true)
                 .build(),
             contentDescription = stringResource(R.string.gambar),
